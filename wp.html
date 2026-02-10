@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>寶石裝備比較器</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    color: #fff;
+    background-image: url("https://images.unsplash.com/photo-1581091215367-59ab6b8f2c6c");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.75);
+    min-height: 100vh;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.items {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.item {
+    flex: 1;
+    min-width: 280px;
+    background: rgba(30,30,30,0.9);
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #444;
+}
+
+.item.best {
+    border-color: gold;
+    box-shadow: 0 0 18px gold;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+select, input {
+    width: 100%;
+    padding: 6px;
+    margin-top: 4px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: none;
+}
+
+.result {
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+.best-text {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+    color: gold;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+<div class="overlay">
+<div class="container">
+
+<h2>⛏️ 礦場寶石裝備比較器</h2>
+
+<div class="items">
+
+<!-- 裝備 A / B / C -->
+<script>
+function equipmentBlock(name) {
+document.write(`
+<div class="item">
+<h3>${name}</h3>
+
+<label>寶石</label>
+<select class="color">
+<option value="1">石灰石</option>
+<option value="2">精靈琥珀</option>
+<option value="3">黃水晶</option>
+<option value="4">紫水晶</option>
+<option value="5">珍珠</option>
+<option value="7">彩虹糖</option>
+<option value="6">綠寶石</option>
+<option value="8">藍寶石</option>
+<option value="9">紅寶石</option>
+<option value="10">流光金</option>
+<option value="11">白金鑽</option>
+<option value="13">黑金鑽</option>
+<option value="15">永恆星空鑽</option>
+</select>
+
+<label>等級</label>
+<input type="number" class="level" min="1" value="1">
+
+<label>純度 (1~15)</label>
+<input type="number" class="purity" min="1" max="15" value="1">
+
+<div class="result">
+總色值：<span class="colorValue">0</span><br>
+總純度：<span class="purityValue">0</span><br>
+<strong>總數值：<span class="totalValue">0</span></strong>
+</div>
+
+<div class="best-text"></div>
+</div>
+`);
+}
+</script>
+
+<script>
+equipmentBlock("裝備 A");
+equipmentBlock("裝備 B");
+equipmentBlock("裝備 C");
+</script>
+
+</div>
+</div>
+</div>
+
+<script>
+function calculateAll() {
+    const items = document.querySelectorAll(".item");
+    let totals = [];
+
+    items.forEach(item => {
+        const color = Number(item.querySelector(".color").value);
+        const level = Number(item.querySelector(".level").value);
+        const purity = Number(item.querySelector(".purity").value);
+
+        let totalColor = level * color / 10;
+        let totalPurity = level * purity / 10;
+        let total = totalColor + totalPurity;
+
+        item.querySelector(".colorValue").innerText = totalColor.toFixed(1);
+        item.querySelector(".purityValue").innerText = totalPurity.toFixed(1);
+        item.querySelector(".totalValue").innerText = total.toFixed(1);
+
+        item.classList.remove("best");
+        item.querySelector(".best-text").innerText = "";
+
+        totals.push(total);
+    });
+
+    const max = Math.max(...totals);
+
+    items.forEach((item, i) => {
+        if (totals[i] === max && max > 0) {
+            item.classList.add("best");
+            item.querySelector(".best-text").innerText = "⭐ 最強裝備";
+        }
+    });
+}
+
+document.querySelectorAll("select, input").forEach(el => {
+    el.addEventListener("input", calculateAll);
+});
+
+calculateAll();
+</script>
+
+</body>
+</html>
